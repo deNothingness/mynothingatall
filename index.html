@@ -515,7 +515,6 @@ function renderList() {
 let draft = null; // pending item before commit
 
 function openDraft(data) {
-  if (cat().items.length >= 33) return;
   draft = {
     id: Date.now()+"-"+Math.random().toString(36).slice(2),
     name: data.name||"", poster: data.poster||null, year: data.year||"",
