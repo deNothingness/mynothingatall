@@ -586,11 +586,39 @@ function renderDraft() {
 }
 
 function commitDraft() {
-  if (!draft || cat().items.length>=33) return;
+  if (!draft) return;
+
+  // Если уже 33 элемента, удаляем самый нижний (с худшим рейтингом)
+  if (cat().items.length >= 33) {
+    // Находим элемент с наименьшим средним баллом
+    let worstItem = null;
+    let worstAvg = Infinity;
+    
+    for (const item of cat().items) {
+      const a = avg(item);
+      // Если у элемента нет оценок, считаем его средний балл как -Infinity, чтобы он удалился в первую очередь
+      const currentAvg = (a === null) ? -Infinity : a;
+      if (currentAvg < worstAvg) {
+        worstAvg = currentAvg;
+        worstItem = item;
+      }
+    }
+    
+    // Удаляем найденный элемент
+    if (worstItem) {
+      const idx = cat().items.indexOf(worstItem);
+      if (idx !== -1) {
+        cat().items.splice(idx, 1);
+      }
+    }
+  }
+
+  // Добавляем новый элемент
   cat().items.push(draft);
   draft = null;
-  scheduleSave(); render();
-  document.getElementById("draft-area").style.display="none";
+  scheduleSave();
+  render();
+  document.getElementById("draft-area").style.display = "none";
 }
 
 function discardDraft() {
